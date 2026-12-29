@@ -166,9 +166,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function apriProgetto(container) {
     // I video si caricano solo quando si apre il progetto
-    container.querySelectorAll("iframe[data-src]").forEach(iframe => {
-      iframe.src = iframe.dataset.src;
-      iframe.removeAttribute("data-src");
+    container.querySelectorAll("iframe[data-src], video[data-src]").forEach(media => {
+      media.src = media.dataset.src;
+      media.removeAttribute("data-src");
     });
 
     container.style.height = container.scrollHeight + "px";
@@ -226,6 +226,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll("iframe.lazy-vimeo").forEach(iframe => observer.observe(iframe));
   }
+
+  // =======================
+  // VIDEO DEL SITO (cartella video): play solo quando sono visibili
+  // =======================
+  const videoObserver = new IntersectionObserver(entries => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (isIntersecting) target.play().catch(() => {});
+      else target.pause();
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll(".work-media video").forEach(video => videoObserver.observe(video));
 
   // =======================
   // THUMBNAILS: effetto scia sul logo
