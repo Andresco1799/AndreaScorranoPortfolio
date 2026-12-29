@@ -15,8 +15,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // Per aggiungere una sezione: una riga qui e un link con data-overlay="nome"
   // =======================
   const overlays = {
-    curriculum: { el: document.getElementById("curriculum"), titolo: "Portfolio Digitale / Curriculum" },
-    foto: { el: document.getElementById("foto"), titolo: "Portfolio Digitale / Photography" }
+    curriculum: { el: document.getElementById("curriculum"), titolo: "Digital Portfolio / Curriculum" },
+    foto: { el: document.getElementById("foto"), titolo: "Digital Portfolio / Photography" }
   };
   let overlayAperto = null; // "curriculum", "foto" oppure null
   let dopoChiusura = null;  // azione da eseguire appena l'overlay si chiude
@@ -71,8 +71,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const inWork = workHeader.getBoundingClientRect().top <= window.innerHeight * 0.05;
-    topLeft.textContent = inWork ? "Portfolio Digitale / Work" : "Portfolio Digitale / Intro";
-    topRight.textContent = workSection.getBoundingClientRect().top <= 0 ? "Return Up" : "2025";
+    topLeft.textContent = inWork ? "Digital Portfolio / Work" : "Digital Portfolio / Intro";
+    topRight.textContent = workSection.getBoundingClientRect().top <= 0 ? "Return Up" : "2027";
   }
 
   topRight.addEventListener("click", () => {
