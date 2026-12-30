@@ -5,16 +5,20 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      macchina:
+        description: Tipo di macchina da usare
+        default: ubuntu-24.04-arm
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: pubblica
+  group: pubblica-${{ inputs.macchina || 'ubuntu-24.04-arm' }}
   cancel-in-progress: true
 jobs:
   pubblica:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ inputs.macchina || 'ubuntu-24.04-arm' }}
     timeout-minutes: 15
     environment:
       name: github-pages
