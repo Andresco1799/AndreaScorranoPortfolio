@@ -1,0 +1,29 @@
+# Mette online il sito a ogni invio sul ramo main.
+# Usa una macchina ARM: il 30 dicembre 2026 quelle normali (ubuntu-latest) non venivano assegnate a questo account
+name: Pubblica il sito
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pubblica
+  cancel-in-progress: true
+jobs:
+  pubblica:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.online.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: online
+        uses: actions/deploy-pages@v5
