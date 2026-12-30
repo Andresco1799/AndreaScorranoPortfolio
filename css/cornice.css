@@ -1,0 +1,127 @@
+/* La cornice senza riquadri, con le voci raggruppate negli angoli. Il centro resta vuoto. */
+
+@font-face { font-family: 'FK Grotesk'; src: url('../font/FKGroteskTrial-Thin.otf') format('opentype'); font-weight: 100; font-display: block; }
+@font-face { font-family: 'FK Grotesk'; src: url('../font/FKGroteskTrial-Regular.otf') format('opentype'); font-weight: 400; font-display: block; }
+
+:root {
+  --testo: #1e1e1e;
+  --fondo: #fcfcfc;
+  --verde: #00ff80;
+  /* La cornice è in "differenza": il colore scritto si sottrae a quello che c'è sotto.
+     #dedede sul fondo dà #1e1e1e, e sopra le lettere scure diventa chiaro; #484848 sul fondo dà #b4b4b4 */
+  --inverso: #dedede;
+  --spento: #484848;      /* le altre voci, quando si passa sopra una */
+  --margine: 2.5rem;      /* la distanza dal bordo, uguale sui quattro lati: 40 su 1440 x 900 */
+  --riga: .55rem;         /* fra due righe, se una voce va a capo */
+  --aria: .45rem;         /* fra le lettere e il riquadro, se accesi */
+  --alta: .75rem;         /* slash, misure scelte da Andrea: altezza 12, spessore 5, inclinazione 45 */
+  --spessa: .25rem;
+  --inclinata: 45deg;
+  --stacco: 1.25rem;      /* fra una voce e quella accanto */
+  --colonna: 12.68rem;    /* le voci a destra */
+  --peso-frase: 400;
+  --peso-elenco: 100;
+  --peso-voci: 400;
+}
+
+/* 1440 x 900 = 16px */
+html { font-size: clamp(14px, min(1.1111vw, 1.7778vh), 24px); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; background: var(--fondo); color: var(--testo); font: 400 .9rem/1 'FK Grotesk', sans-serif; letter-spacing: -.035em; text-transform: uppercase; cursor: none; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; cursor: none; }
+:is(a, .voce):focus-visible { outline: 2px solid currentColor; outline-offset: .3rem; }
+
+/* I margini si misurano dalle lettere: altezza delle maiuscole sopra, linea di base sotto */
+.voce { display: block; font-weight: var(--peso-voci); text-box: trim-both cap alphabetic; white-space: nowrap; }
+
+/* Quattro gruppi, uno per angolo. A destra le due righe sono larghe uguali:
+   EMAIL comincia sotto PHOTOGRAPHY, BOXD sotto BRAIN */
+.gruppo { position: fixed; z-index: 10; margin: 0; color: var(--inverso); mix-blend-mode: difference; display: grid; grid-auto-flow: column; justify-items: start; gap: var(--riga) var(--stacco); }
+.sopra { top: var(--margine); }
+.sotto { bottom: var(--margine); }
+.sinistra { left: var(--margine); }
+.destra { right: var(--margine); width: var(--colonna); display: flex; justify-content: space-between; }
+.destra > :last-child { min-width: 2.62rem; }   /* larga come BRAIN */
+.coordinate { word-spacing: .14em; }
+
+/* Lo slash davanti a WORK e ABOUT è disegnato, con le misure scritte in cima. Prende il colore della voce */
+.barra { --larga: calc(var(--spessa) + var(--alta) * tan(var(--inclinata))); padding-left: calc(var(--larga) + .3rem); }
+.barra::after { content: ""; position: absolute; left: 0; top: calc((100% - var(--alta)) / 2); width: var(--larga); height: var(--alta); background: currentColor; clip-path: polygon(calc(100% - var(--spessa)) 0, 100% 0, var(--spessa) 100%, 0 100%); }
+@media (max-width: 580px) { .nome + .barra { grid-area: 1 / 2; } .sopra .barra + .barra { grid-area: 2 / 2; } }   /* finestra stretta: ABOUT va a capo */
+
+/* Telefono: le voci vanno su due righe, a sinistra nome e poi WORK e ABOUT, a destra una sotto l'altra; in basso le coordinate sopra all'anno */
+@media (max-width: 480px) {
+  :root { --margine: 1.5rem; }
+  .sopra.sinistra .nome { grid-area: 1 / 1 / auto / span 2; }
+  .sopra .nome + .barra { grid-area: 2 / 1; }
+  .sopra .barra + .barra { grid-area: 2 / 2; }
+  .sopra.destra { width: auto; display: grid; grid-auto-flow: row; justify-items: end; }
+  .sopra.destra > :last-child { min-width: 0; }
+  .sotto.sinistra { grid-auto-flow: row; }
+  .sotto .coordinate { order: -1; }
+}
+
+/* La home sta tutta in una schermata: l'elenco a sinistra, a metà altezza, la frase sopra, allineata all'elenco. Scorre solo se la finestra è troppo piccola per contenerla */
+html { overscroll-behavior: none; }
+main { box-sizing: border-box; min-height: 100dvh; padding: calc(var(--margine) + 2.5rem) var(--margine); display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; }
+
+/* La frase dell'introduzione: a tutta larghezza, dal margine sinistro al destro. Il corpo lo calcola la pagina (adatta).
+   Come l'elenco sta sopra ai progetti e si inverte */
+.frase { position: relative; z-index: 5; color: var(--inverso); mix-blend-mode: difference; grid-row: 1; align-self: end; width: 100%; margin: 0 0 min(3.5rem, 6dvh); font-size: var(--corpo, 2.1vw); font-weight: var(--peso-frase); line-height: .92; letter-spacing: -.035em; text-align: left; }
+.scritta { display: block; text-box: trim-both cap alphabetic; }
+/* La lente delle lettere liquide: un quadratino attorno al cursore con una copia delle stesse parole, nello stesso punto */
+.lente { display: none; position: absolute; top: 0; left: 0; overflow: hidden; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.lente .scritta { position: absolute; top: 0; left: 0; text-box: normal; box-sizing: content-box; padding: 24px; }   /* con il filtro, Safari sposta le lettere che sporgono dalla riga: con il bordo vuoto non sporgono */
+
+/* L'elenco dei progetti, nello stile scelto da Andrea: numero in colonna, titolo e anno piccolo accanto, mai in maiuscolo; uno acceso, gli altri spenti.
+   Spenti = opacità: sul fondo dà #c6c6c6, sopra un progetto resta leggibile perché segue l'inversione */
+.elenco { grid-row: 2; justify-self: start; position: relative; z-index: 5; color: var(--inverso); mix-blend-mode: difference; margin: 0; padding: 0; list-style: none; font-size: min(1.6rem, 3.2dvh, (100vw - 2 * var(--margine)) / 22.5); font-weight: var(--peso-elenco); letter-spacing: -.01em; text-transform: none; counter-reset: progetto; }
+.elenco a { display: flex; align-items: baseline; gap: .44em; width: max-content; padding: .21em 0; white-space: nowrap; opacity: .243; transition: opacity .25s ease; }
+.elenco a::before { counter-increment: progetto; content: counter(progetto, decimal-leading-zero); width: 1.66em; font-variant-numeric: tabular-nums; }
+.elenco .acceso { opacity: 1; }
+@media (max-width: 760px) { .in-scena .elenco a:not(.acceso) { opacity: .62; } }   /* finestra stretta: i progetti finiscono sotto quasi tutti i titoli */
+.anno { font-size: max(.53em, 10px); letter-spacing: 0; }
+
+/* Il progetto indicato sta nel riquadro disegnato da Andrea: a destra dell'elenco, sotto la frase, dalla riga del primo titolo al margine destro.
+   Comincia al 36% della finestra, così ci passa sopra solo la fine del titolo più lungo, che si inverte */
+.scena { position: fixed; z-index: 1; top: var(--cima, 34dvh); right: var(--margine); width: min(64vw - var(--margine), (100dvh - var(--cima, 34dvh) - var(--margine) - 2.3rem) * 16 / 9); aspect-ratio: 16 / 9; pointer-events: none; }
+.scena > div { position: absolute; inset: 0; }
+.scena img, .scena video, .scena iframe, .quadro > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; visibility: hidden; pointer-events: none; }
+.scena .viva, .quadro > .viva, .quadro > img:first-child { visibility: visible; }
+
+/* Il nome si chiude in AS/D: "ndrea" e "corrano" rientrano, poi si disegna lo slash ed entra la D.
+   Lo spazio di "/D" si apre mentre le lettere rientrano, così WORK e ABOUT scivolano in un verso solo.
+   I ritardi qui sotto sono quelli della riapertura, quelli della chiusura stanno in .chiuso */
+.nome > span { display: inline-block; overflow-x: clip; }
+.pronto .nome > .via { width: var(--piena, auto); }
+.muove .nome > span { transition: width .6s cubic-bezier(.65, 0, .15, 1) var(--dopo, 0s); }
+.nome > span > span { display: inline-block; transition: opacity .3s ease var(--dopo, 0s); }
+.ndrea { --dopo: .16s; }
+.corrano { --dopo: .24s; }
+.nome > .viene { --dopo: .2s; width: 0; }
+.nome > .viene > span { opacity: 0; transition-delay: 0s; }
+.nome i { display: inline-block; position: relative; width: calc(var(--spessa) + var(--alta) * tan(var(--inclinata))); height: 0; margin: 0 .1em 0 .13em; }
+.nome i::after { content: ""; position: absolute; left: 0; bottom: calc((.728em - var(--alta)) / 2); width: 100%; height: var(--alta); background: currentColor; clip-path: polygon(0 100%, var(--spessa) 100%, var(--spessa) 100%, 0 100%); transition: clip-path .3s ease; }
+.chiuso .nome > .corrano { --dopo: 0s; width: 0; }
+.chiuso .nome > .ndrea { --dopo: .08s; width: 0; }
+.chiuso .nome > .via > span { opacity: 0; }
+.chiuso .nome > .viene { --dopo: .04s; width: var(--piena, auto); }
+.chiuso .nome > .viene > span { opacity: 1; transition-delay: .4s; }
+.chiuso .nome i::after { clip-path: polygon(calc(100% - var(--spessa)) 0, 100% 0, var(--spessa) 100%, 0 100%); transition: clip-path .45s cubic-bezier(.3, 0, .2, 1) .5s; }
+
+/* Passando sopra una voce le altre si spengono; quella aperta resta su un riquadro scuro.
+   L'area sensibile arriva fino alla voce accanto, così passando dall'una all'altra non si riaccendono tutte */
+.voce { position: relative; z-index: 0; transition: color .25s ease; }
+.voce::before { content: ""; position: absolute; inset: -.9rem -.62rem; z-index: -1; }
+.gruppo [aria-current] { color: #000; }
+.gruppo [aria-current]::before { inset: -.32rem -.4rem; background: var(--inverso); }
+@media (hover: hover) { body:has(.gruppo :is(a, button):hover) .voce:not(:hover, [aria-current]) { color: var(--spento); } }
+@media (max-width: 580px) { .voce::before { inset: -.27rem -.62rem; } }
+
+
+.senza-frase .frase { visibility: hidden; }   /* la frase è spenta, il suo posto resta */
+.in-piu { display: none; }
+
+.cursore { position: fixed; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--verde); pointer-events: none; transform: translate(-50%, -50%); z-index: 99; opacity: 0; transition: opacity .2s ease; }
+@media (hover: none) { .cursore { display: none; } }
+@media (prefers-reduced-motion: reduce) { .voce, .voce::before, .elenco a, .muove .nome > span, .nome > span > span, .nome i::after, .chiuso .nome i::after { transition: none; } }

@@ -1,0 +1,88 @@
+/* La scheda di un progetto. Come sale e come compaiono i contenuti è preso da davidebaratta.com */
+
+html { scrollbar-width: none; }   /* così, aprendo una scheda, la cornice non si sposta della larghezza della barra */
+
+/* Numero e nome nella cornice, in alto al centro */
+.titoletto { left: 50%; translate: -50%; gap: .5rem; text-transform: none; }
+@media (max-width: 760px) { .titoletto { top: calc(var(--margine) + 1.7rem); } }   /* finestra stretta: in mezzo non c'è posto, scende di una riga */
+@media (max-width: 580px) { .titoletto { top: calc(var(--margine) + 2.9rem); } .scheda .apertura { padding-top: calc(var(--margine) + 5.6rem); } }   /* e di due quando anche ABOUT va a capo */
+
+.scheda { background: var(--fondo); text-transform: none; }
+
+/* Mentre sale o scende la scheda è un foglio grande quanto la finestra, sopra al velo che scurisce la home */
+.sale { position: fixed; inset: 0; z-index: 8; height: 100dvh; overflow: hidden; will-change: transform; }
+.velo { position: fixed; inset: 0; z-index: 7; background: rgb(30 30 30 / .5); opacity: 0; }
+
+/* La regola della pagina: testo grande, sotto a sinistra il testo piccolo con il vuoto a destra, poi i contenuti a tutta larghezza, e di nuovo.
+   Nessun testo piccolo resta da solo fra due contenuti. Tutto sta dentro ai margini della cornice */
+.scheda {
+  --respiro: 5rem;                                                                           /* fra i testi e i contenuti */
+  --corpo: calc((100vw - 2 * var(--margine) + var(--stacco)) * 5 / 12 - var(--stacco));     /* larghezza unica di tutti i testi piccoli: cinque colonne su dodici */
+  --avvio: max(calc(50% - var(--mezzo)), calc(var(--corpo) + 2 * var(--stacco)));   /* dove partono le informazioni e il nome del prossimo: con i titoli lunghi restano staccate dalla descrizione */
+  --mezzo: 2.4rem;                                                                           /* metà dell'etichetta in alto al centro: la misura scheda.js */
+}
+.contenuto { margin: var(--stacco) var(--margine) 0; }
+.contenuto img, .contenuto video { display: block; width: 100%; height: auto; }
+/* I video di Vimeo e YouTube: finché non sono pronti c'è un riquadro grigio chiaro. Quelli che girano da soli lasciano passare cursore e rotella */
+.tenda:has(> iframe) { aspect-ratio: 16 / 9; background: #f0f0f0; }
+.contenuto iframe { display: block; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .5s ease; }
+.contenuto iframe.visibile { opacity: 1; }
+.contenuto iframe[data-src*="background=1"] { pointer-events: none; }
+.contenuto figcaption { margin-top: .75rem; color: #767676; font-size: .9rem; font-weight: 400; line-height: 1.1; letter-spacing: 0; text-box: trim-start cap alphabetic; }
+.coppia { display: grid; grid-template-columns: 1fr 1fr; gap: var(--stacco); margin: var(--stacco) var(--margine) 0; }
+.coppia .contenuto { margin: 0; }
+.blocco { display: grid; gap: 2rem; margin: var(--respiro) var(--margine) calc(var(--respiro) - var(--stacco)); }
+
+/* L'apertura, su due righe agganciate alla cornice: il titolo; poi la descrizione a sinistra, le altre informazioni che partono
+   dove in alto parte il nome del progetto, e l'anno sotto alle voci di destra */
+.apertura { display: grid; grid-template-columns: var(--avvio) 1fr var(--colonna); row-gap: 4.5rem; align-items: start; padding: calc(2 * var(--margine) + .66rem) var(--margine) calc(3rem - var(--stacco)); }
+.titolo { grid-column: 1 / -1; margin: 0 0 0 -.05em; outline: none; font-size: 5rem; font-weight: var(--peso-frase); line-height: 1; letter-spacing: -.035em; text-wrap: balance; text-box: trim-both cap alphabetic; }
+
+/* Le informazioni: piccole come le voci della cornice ma più leggere, l'etichetta in grigio e sotto il suo valore */
+.info { display: grid; gap: .85rem; margin: 0; font-size: .9rem; font-weight: 400; line-height: 1.1; letter-spacing: 0; }
+.info dt { color: #767676; text-box: trim-start cap alphabetic; }
+.info dd { margin: .2rem 0 0; }
+.info a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; transition: color .25s ease; }
+@media (hover: hover) { .info a:hover { color: #767676; } }
+.crediti { padding-right: 2rem; }
+
+/* I corpi, con carattere e interlinea del portfolio: Helvetica Neue giustificata. Le parole vanno a capo per sillabe, senza trattino */
+.testo { box-sizing: border-box; width: var(--corpo); margin: 0; font: 400 1rem/1.1 'Helvetica Neue', Helvetica, Arial, sans-serif; letter-spacing: 0; text-align: justify; hyphens: auto; -webkit-hyphenate-character: ''; hyphenate-character: ''; text-box: trim-start cap alphabetic; }
+
+/* I testi grandi, con lo stile e le lettere liquide della home */
+.risalto, .nome-prossimo { font-size: max(min(2.6vw, 4.7dvh), 1.8rem); }
+.risalto { position: relative; margin: 0; font-weight: var(--peso-frase); line-height: .92; letter-spacing: -.035em; text-transform: uppercase; }
+
+/* In fondo, su modello di davidebaratta.com: uno spazio vuoto e al centro una riga sola con etichetta, nome e anno del prossimo progetto,
+   due miniature che si schiariscono passandoci sopra e, al margine destro, la chiusura */
+.seguito { position: relative; display: grid; align-items: center; height: 64dvh; min-height: 22rem; margin: 0 var(--margine); }
+.prossimo { --passo: calc((100vw - 2 * var(--margine) + var(--stacco)) / 12); display: grid; grid-template-columns: var(--avvio) 1fr calc(3 * var(--passo) - var(--stacco)) var(--passo); align-items: center; }   /* il nome parte dal centro, come le informazioni in apertura */
+.seguito .voce { text-transform: uppercase; }
+.nome-prossimo { font-weight: var(--peso-frase); line-height: 1; letter-spacing: -.035em; padding-right: 1.5rem; text-wrap: balance; }
+.nome-prossimo small { margin-left: .3em; font-size: .9rem; letter-spacing: -.01em; }
+.miniature { display: grid; grid-template-columns: 2.1fr 1fr; gap: var(--stacco); height: 11vw; transition: opacity .5s cubic-bezier(0, 0, .2, 1); }
+.miniature img { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.chiudi { position: absolute; right: 0; }
+@media (hover: hover) { .prossimo:hover .miniature { opacity: .5; } }
+
+@media (min-width: 761px) and (max-width: 1100px) { .prossimo { grid-template-columns: var(--avvio) 1fr calc(2.4 * var(--passo) - var(--stacco)) var(--passo); } .miniature { height: 8.5vw; } }
+@media (max-width: 760px) {   /* finestra stretta: una cosa sotto l'altra */
+  .scheda { --respiro: 3.5rem; --corpo: 100%; }
+  .apertura { grid-template-columns: 1fr var(--colonna); row-gap: 2.4rem; padding-top: calc(2 * var(--margine) + 2.4rem); }
+  .apertura .testo { grid-column: 1 / -1; }
+  .coppia { grid-template-columns: 1fr; }
+  .prossimo { grid-template-columns: 1fr; row-gap: 1.4rem; }
+  .miniature { width: 62%; height: 25vw; }
+  .chiudi { bottom: calc(2 * var(--margine) + .66rem); }
+}
+
+@media (max-width: 480px) { .titolo { font-size: 3.3rem; } }   /* telefono: i nomi più lunghi stanno nella larghezza */
+
+/* La comparsa, solo per il primo contenuto: un riquadro scuro si apre dal basso verso l'alto, poi affiora l'immagine.
+   Gli altri contenuti e i testi sono già al loro posto */
+.animata .primo .tenda { overflow: hidden; background: var(--testo); clip-path: inset(100% 0 0 0); transition: clip-path .8s cubic-bezier(0, 0, .2, 1); }
+.animata .primo.entrata .tenda { clip-path: inset(0); }
+.animata .primo .tenda > * { opacity: 0; transition: opacity .7s cubic-bezier(0, 0, .2, 1) .35s; }
+.animata .primo.entrata.pronta .tenda > * { opacity: 1; }
+.sale .primo .tenda > * { will-change: opacity; }
+@media (prefers-reduced-motion: reduce) { .animata .primo :is(.tenda, .tenda > *) { clip-path: none; opacity: 1; transition: none; } }

@@ -1,7 +1,7 @@
 /* === FONT === */
 @font-face {
   font-family: 'FK Grotesk';
-  src: url('font/FKGroteskTrial-Medium.otf') format('opentype');
+  src: url('../font/FKGroteskTrial-Medium.otf') format('opentype');
   font-weight: 800;
   font-style: normal;
   font-display: swap;
